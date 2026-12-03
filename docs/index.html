@@ -75,7 +75,7 @@ tr.l td{background:#fffbeb}
     </div>
     <div class="ui">
       <label>② 推广报表 XLS</label>
-      <div class="h">拼多多导出，含：商品ID、商品名称、总花费(元)</div>
+      <div class="h">拼多多导出，含：商品ID、商品名称、花费列（如总花费(元)或花费(元)）</div>
       <input type="file" accept=".xls,.xlsx" id="pf" onchange="upload('promo')">
       <div class="s" id="ps">未上传</div>
     </div>
@@ -358,7 +358,7 @@ function analyze(){
       // 推广费 - 先读表头确定用哪列
       var promo_cost_col = null;
       var promo_headers = promo[0] || {};
-      var cost_col_candidates = ['成交花费(元)', '总花费(元)', '成交营销花费(元)', '总营销花费(元)', '推广总花费(元)'];
+      var cost_col_candidates = ['成交花费(元)', '总花费(元)', '成交营销花费(元)', '总营销花费(元)', '推广总花费(元)', '花费(元)'];
       for (var ci = 0; ci < cost_col_candidates.length; ci++) {
         if (promo_headers[cost_col_candidates[ci]] !== undefined) {
           promo_cost_col = cost_col_candidates[ci];
@@ -466,7 +466,7 @@ function analyze(){
       // 字段说明
       ar+='<div style="font-size:13px;margin-bottom:8px;font-weight:600">📖 字段说明</div>';
       ar+='<table style="width:100%;border-collapse:collapse;font-size:11px;margin-bottom:12px">';
-      ar+='<tr><th>字段</th><th>说明</th></tr><tr><td>成交额</td><td>订单中商家实收金额(元)之和</td></tr><tr><td>货款成本</td><td>按商家编码匹配莆田/义乌成本表</td></tr><tr><td>包装损耗</td><td>货款成本×5%</td></tr><tr><td>推广费</td><td>推广报表各商品ID的总花费(元)之和（跳过合计行），含无订单链接</td></tr><tr><td>技术服务费</td><td>成交额×0.6%</td></tr><tr><td>快递费</td><td>订单数×2.5元/单</td></tr><tr><td>税费</td><td>莆田实收×1.5%＋义乌实收×5%。优先按明确发货仓，缺发货仓按成本匹配；跨仓组合按成本占比分摊实收。</td></tr><tr><td>退款损耗</td><td>成交额×5%（预估）</td></tr><tr><td>净利润</td><td>成交额-货款成本-包装损耗-推广费-技术服务费-快递费-税费-退款损耗</td></tr></table>';
+      ar+='<tr><th>字段</th><th>说明</th></tr><tr><td>成交额</td><td>订单中商家实收金额(元)之和</td></tr><tr><td>货款成本</td><td>按商家编码匹配莆田/义乌成本表</td></tr><tr><td>包装损耗</td><td>货款成本×5%</td></tr><tr><td>推广费</td><td>推广报表按识别到的花费列汇总各商品ID的花费（跳过合计行），含无订单链接</td></tr><tr><td>技术服务费</td><td>成交额×0.6%</td></tr><tr><td>快递费</td><td>订单数×2.5元/单</td></tr><tr><td>税费</td><td>莆田实收×1.5%＋义乌实收×5%。优先按明确发货仓，缺发货仓按成本匹配；跨仓组合按成本占比分摊实收。</td></tr><tr><td>退款损耗</td><td>成交额×5%（预估）</td></tr><tr><td>净利润</td><td>成交额-货款成本-包装损耗-推广费-技术服务费-快递费-税费-退款损耗</td></tr></table>';
       // 分析建议
       ar+='<div style="font-size:13px;margin-bottom:8px;font-weight:600">💡 分析建议</div><ul style="font-size:12px;line-height:1.8;margin:0;padding-left:18px">';
       if(net_total<0) ar+='<li>整体净利润为负（'+r1(net_total)+'元），需重点关注：检查成本端是否有降价空间、调整亏损链接的售价或暂停推广</li>';
@@ -540,6 +540,7 @@ function exportCSV(){
     var pid2=String(promo[pi]['商品ID']||'').trim(); var pid2_name=String(promo[pi]['商品名称']||'').trim();
     if(pid2.indexOf('计')>=0||pid2===''||pid2_name.indexOf('计')>=0) continue;
     var spend_str=promo[pi]['总花费(元)']; if(spend_str===undefined||spend_str==='') spend_str=promo[pi]['成交花费(元)'];
+    if(spend_str===undefined||spend_str==='') spend_str=promo[pi]['花费(元)'];
     var spend=parseFloat(spend_str||0); if(spend>0) promo_cost_map_export[pid2]=(promo_cost_map_export[pid2]||0)+spend;
   }
   var orphan_promo_export=[]; for(var pid2 in promo_cost_map_export) if(!cost_map[pid2]) orphan_promo_export.push({pid:pid2,promo:promo_cost_map_export[pid2]});

@@ -196,7 +196,7 @@ tr.l td{background:#fffbeb}
     </div>
     <div class="ui">
       <label>2 推广报表</label>
-      <div class="h">拼多多导出,含:商品ID、总花费(元)</div>
+      <div class="h">拼多多导出,含:商品ID、花费列（如总花费(元)或花费(元)）</div>
       <input type="file" accept=".csv,.xls,.xlsx" id="pf" onchange="upload('promo')">
       <div class="s" id="ps">未上传</div>
     </div>
@@ -363,6 +363,7 @@ function mc(s){
         if(pid2.indexOf('计')>=0||pid2===''||pid2_name.indexOf('计')>=0) continue; // 跳过合计行
         var spend_str=promo[pi]['总花费(元)'];
         if(spend_str===undefined||spend_str==='') spend_str=promo[pi]['成交花费(元)'];
+        if(spend_str===undefined||spend_str==='') spend_str=promo[pi]['花费(元)'];
         var spend=parseFloat(spend_str||0);
         if(spend>0) promo_cost_map[pid2]=(promo_cost_map[pid2]||0)+spend;
       }
@@ -479,7 +480,7 @@ function mc(s){
       ar+='<tr><td>成交额</td><td>订单中商家实收金额(元)之和</td></tr>';
       ar+='<tr><td>货款成本</td><td>按商家编码匹配莆田/义乌成本表,包含Xx多盒乘数</td></tr>';
       ar+='<tr><td>包装损耗</td><td>货款成本 × 5%</td></tr>';
-      ar+='<tr><td>推广费</td><td>推广报表各商品ID的总花费(元)之和（跳过合计行），含无订单链接</td></tr>';
+      ar+='<tr><td>推广费</td><td>推广报表按识别到的花费列汇总各商品ID的花费（跳过合计行），含无订单链接</td></tr>';
       ar+='<tr><td>技术服务费</td><td>成交额 × 0.6%(拼多多平台收取)</td></tr>';
       ar+='<tr><td>快递费</td><td>订单数 × 2.5元/单</td></tr>';
       ar+='<tr><td>税费</td><td>成交额 × 1.5%</td></tr>';
@@ -583,6 +584,7 @@ function exportCSV(){
     if(pid2.indexOf('计')>=0||pid2===''||pid2_name.indexOf('计')>=0) continue;
     var spend_str=promo[pi]['总花费(元)'];
     if(spend_str===undefined||spend_str==='') spend_str=promo[pi]['成交花费(元)'];
+    if(spend_str===undefined||spend_str==='') spend_str=promo[pi]['花费(元)'];
     var spend=parseFloat(spend_str||0);
     if(spend>0) promo_cost_map_export[pid2]=(promo_cost_map_export[pid2]||0)+spend;
   }
